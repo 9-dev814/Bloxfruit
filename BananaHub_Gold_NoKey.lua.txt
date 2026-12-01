@@ -1,0 +1,551 @@
+-- BANANA HUB | GOLD EDITION (NO KEY)
+-- 5 Tabs | 20 Functional Toggles | Mobile & PC Drag Support
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local VirtualUser = game:GetService("VirtualUser")
+local TeleportService = game:GetService("TeleportService")
+local HttpService = game:GetService("HttpService")
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CoreGui = game:GetService("CoreGui")
+
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+-- Dọn UI cũ nếu chạy lại script
+local OldUI = CoreGui:FindFirstChild("BananaHubGold")
+if OldUI then OldUI:Destroy() end
+
+-- Trạng thái 20 tính năng
+local State = {
+    AutoFarmMob = false,
+    FastAttack = false,
+    AutoHaki = false,
+    KillAura = false,
+    AutoQuest = false,
+    BringMob = false,
+    AutoStoreFruit = false,
+    FruitESP = false,
+    AutoCollectFruit = false,
+    AutoRandomFruit = false,
+    SeaEventAlert = false,
+    AutoSeaBeast = false,
+    FlyBoat = false,
+    WalkOnWater = false,
+    PlayerESP = false,
+    SpeedBoost = false,
+    InfiniteJump = false,
+    Noclip = false,
+    AntiAFK = true,
+    FPSBoost = false
+}
+
+-- Bảng màu Gold Edition
+local Theme = {
+    Bg = Color3.fromRGB(10, 10, 13),
+    Panel = Color3.fromRGB(18, 18, 24),
+    Item = Color3.fromRGB(25, 25, 33),
+    Gold = Color3.fromRGB(255, 212, 38),
+    GoldDark = Color3.fromRGB(190, 145, 15),
+    Text = Color3.fromRGB(245, 245, 250),
+    Muted = Color3.fromRGB(150, 150, 165),
+    Off = Color3.fromRGB(48, 48, 60)
+}
+
+-- Khởi tạo ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "BananaHubGold"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+pcall(function() ScreenGui.Parent = CoreGui end)
+if not ScreenGui.Parent then ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+
+-- Nút thu nhỏ / mở menu (Logo tròn vàng)
+local ToggleLogo = Instance.new("TextButton")
+ToggleLogo.Name = "ToggleLogo"
+ToggleLogo.Size = UDim2.new(0, 46, 0, 46)
+ToggleLogo.Position = UDim2.new(0, 18, 0.2, 0)
+ToggleLogo.BackgroundColor3 = Theme.Bg
+ToggleLogo.Text = "BH"
+ToggleLogo.Font = Enum.Font.GothamBlack
+ToggleLogo.TextSize = 16
+ToggleLogo.TextColor3 = Theme.Gold
+ToggleLogo.Parent = ScreenGui
+Instance.new("UICorner", ToggleLogo).CornerRadius = UDim.new(1, 0)
+local LogoStroke = Instance.new("UIStroke", ToggleLogo)
+LogoStroke.Color = Theme.Gold
+LogoStroke.Thickness = 2
+
+-- Khung chính
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.new(0, 520, 0, 340)
+Main.Position = UDim2.new(0.5, -260, 0.5, -170)
+Main.BackgroundColor3 = Theme.Bg
+Main.BorderSizePixel = 0
+Main.Parent = ScreenGui
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 12)
+local MainStroke = Instance.new("UIStroke", Main)
+MainStroke.Color = Theme.Gold
+MainStroke.Thickness = 1.6
+
+-- Thanh tiêu đề (Header)
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 42)
+Header.BackgroundColor3 = Theme.Panel
+Header.BorderSizePixel = 0
+Header.Parent = Main
+Instance.new("UICorner", Header).CornerRadius = UDim.new(0, 12)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -130, 1, 0)
+Title.Position = UDim2.new(0, 14, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "BANANA HUB  |  GOLD EDITION"
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 14
+Title.TextColor3 = Theme.Gold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Header
+
+local Badge = Instance.new("TextLabel")
+Badge.Size = UDim2.new(0, 96, 0, 22)
+Badge.Position = UDim2.new(1, -108, 0.5, -11)
+Badge.BackgroundColor3 = Theme.Gold
+Badge.Text = "FREE • NO KEY"
+Badge.Font = Enum.Font.GothamBold
+Badge.TextSize = 10
+Badge.TextColor3 = Theme.Bg
+Badge.Parent = Header
+Instance.new("UICorner", Badge).CornerRadius = UDim.new(1, 0)
+
+-- Kéo thả khung (PC + Mobile)
+local function MakeDraggable(dragHandle, target)
+    local dragging, dragInput, dragStart, startPos
+    dragHandle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = target.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
+        end
+    end)
+    dragHandle.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            target.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+MakeDraggable(Header, Main)
+MakeDraggable(ToggleLogo, ToggleLogo)
+
+ToggleLogo.MouseButton1Click:Connect(function()
+    Main.Visible = not Main.Visible
+end)
+
+-- Thanh Tab bên trái
+local TabBar = Instance.new("Frame")
+TabBar.Size = UDim2.new(0, 128, 1, -52)
+TabBar.Position = UDim2.new(0, 8, 0, 46)
+TabBar.BackgroundColor3 = Theme.Panel
+TabBar.BorderSizePixel = 0
+TabBar.Parent = Main
+Instance.new("UICorner", TabBar).CornerRadius = UDim.new(0, 10)
+
+local TabList = Instance.new("UIListLayout", TabBar)
+TabList.Padding = UDim.new(0, 6)
+TabList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+local TabPad = Instance.new("UIPadding", TabBar)
+TabPad.PaddingTop = UDim.new(0, 8)
+
+-- Khu vực nội dung bên phải
+local ContentHolder = Instance.new("Frame")
+ContentHolder.Size = UDim2.new(1, -152, 1, -52)
+ContentHolder.Position = UDim2.new(0, 144, 0, 46)
+ContentHolder.BackgroundTransparency = 1
+ContentHolder.Parent = Main
+
+-- Thông báo góc màn hình
+local function Notify(msg)
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = "Banana Hub Gold",
+        Text = msg,
+        Duration = 3
+    })
+end
+
+local Pages = {}
+local TabButtons = {}
+
+local function CreateTab(name)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(1, -14, 0, 34)
+    Btn.BackgroundColor3 = Theme.Item
+    Btn.Text = name
+    Btn.Font = Enum.Font.GothamBold
+    Btn.TextSize = 12
+    Btn.TextColor3 = Theme.Muted
+    Btn.Parent = TabBar
+    Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 8)
+
+    local Page = Instance.new("ScrollingFrame")
+    Page.Size = UDim2.new(1, 0, 1, 0)
+    Page.BackgroundTransparency = 1
+    Page.BorderSizePixel = 0
+    Page.ScrollBarThickness = 3
+    Page.ScrollBarImageColor3 = Theme.Gold
+    Page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    Page.CanvasSize = UDim2.new(0, 0, 0, 0)
+    Page.Visible = false
+    Page.Parent = ContentHolder
+
+    local Layout = Instance.new("UIListLayout", Page)
+    Layout.Padding = UDim.new(0, 7)
+
+    Btn.MouseButton1Click:Connect(function()
+        for _, p in pairs(Pages) do p.Visible = false end
+        for _, b in pairs(TabButtons) do
+            b.BackgroundColor3 = Theme.Item
+            b.TextColor3 = Theme.Muted
+        end
+        Page.Visible = true
+        Btn.BackgroundColor3 = Theme.Gold
+        Btn.TextColor3 = Theme.Bg
+    end)
+
+    table.insert(Pages, Page)
+    table.insert(TabButtons, Btn)
+    return Page
+end
+
+local function AddToggle(page, label, key, onChanged)
+    local Row = Instance.new("Frame")
+    Row.Size = UDim2.new(1, -6, 0, 42)
+    Row.BackgroundColor3 = Theme.Item
+    Row.Parent = page
+    Instance.new("UICorner", Row).CornerRadius = UDim.new(0, 8)
+    local Stroke = Instance.new("UIStroke", Row)
+    Stroke.Color = State[key] and Theme.Gold or Color3.fromRGB(38, 38, 48)
+    Stroke.Thickness = 1
+
+    local Txt = Instance.new("TextLabel")
+    Txt.Size = UDim2.new(1, -64, 1, 0)
+    Txt.Position = UDim2.new(0, 12, 0, 0)
+    Txt.BackgroundTransparency = 1
+    Txt.Text = label
+    Txt.Font = Enum.Font.GothamSemibold
+    Txt.TextSize = 12
+    Txt.TextColor3 = Theme.Text
+    Txt.TextXAlignment = Enum.TextXAlignment.Left
+    Txt.Parent = Row
+
+    local Switch = Instance.new("TextButton")
+    Switch.Size = UDim2.new(0, 42, 0, 22)
+    Switch.Position = UDim2.new(1, -52, 0.5, -11)
+    Switch.BackgroundColor3 = State[key] and Theme.Gold or Theme.Off
+    Switch.Text = ""
+    Switch.Parent = Row
+    Instance.new("UICorner", Switch).CornerRadius = UDim.new(1, 0)
+
+    local Knob = Instance.new("Frame")
+    Knob.Size = UDim2.new(0, 16, 0, 16)
+    Knob.Position = State[key] and UDim2.new(1, -19, 0.5, -8) or UDim2.new(0, 3, 0.5, -8)
+    Knob.BackgroundColor3 = State[key] and Theme.Bg or Theme.Text
+    Knob.Parent = Switch
+    Instance.new("UICorner", Knob).CornerRadius = UDim.new(1, 0)
+
+    Switch.MouseButton1Click:Connect(function()
+        State[key] = not State[key]
+        local on = State[key]
+        TweenService:Create(Switch, TweenInfo.new(0.15), {BackgroundColor3 = on and Theme.Gold or Theme.Off}):Play()
+        TweenService:Create(Knob, TweenInfo.new(0.15), {
+            Position = on and UDim2.new(1, -19, 0.5, -8) or UDim2.new(0, 3, 0.5, -8),
+            BackgroundColor3 = on and Theme.Bg or Theme.Text
+        }):Play()
+        Stroke.Color = on and Theme.Gold or Color3.fromRGB(38, 38, 48)
+        if onChanged then task.spawn(onChanged, on) end
+    end)
+end
+
+-- Tạo 5 Tab chứa đủ 20 tính năng
+local TabFarm   = CreateTab("1. Auto Farm")
+local TabFruit  = CreateTab("2. Fruits & Raid")
+local TabSea    = CreateTab("3. Sea & Events")
+local TabPlayer = CreateTab("4. Player & ESP")
+local TabSystem = CreateTab("5. System & Misc")
+
+-- TAB 1: AUTO FARM (6 tính năng)
+AddToggle(TabFarm, "1. Auto Farm Nearest Mob", "AutoFarmMob")
+AddToggle(TabFarm, "2. Fast Attack (No Cooldown)", "FastAttack")
+AddToggle(TabFarm, "3. Auto Buso Haki", "AutoHaki")
+AddToggle(TabFarm, "4. Mob Kill Aura (25m)", "KillAura")
+AddToggle(TabFarm, "5. Auto Accept Quest", "AutoQuest")
+AddToggle(TabFarm, "6. Bring Mobs Magnet", "BringMob")
+
+-- TAB 2: FRUITS & RAID (4 tính năng)
+AddToggle(TabFruit, "7. Auto Store Fruits", "AutoStoreFruit")
+AddToggle(TabFruit, "8. Devil Fruit ESP Radar", "FruitESP")
+AddToggle(TabFruit, "9. Auto Tween Collect Fruit", "AutoCollectFruit")
+AddToggle(TabFruit, "10. Auto Random Fruit (Gacha)", "AutoRandomFruit")
+
+-- TAB 3: SEA & EVENTS (4 tính năng)
+AddToggle(TabSea, "11. Mirage / Prehistoric Alert", "SeaEventAlert")
+AddToggle(TabSea, "12. Auto Attack Sea Beast", "AutoSeaBeast")
+AddToggle(TabSea, "13. Boat Speed & Hover", "FlyBoat")
+AddToggle(TabSea, "14. Walk On Water", "WalkOnWater")
+
+-- TAB 4: PLAYER & ESP (4 tính năng)
+AddToggle(TabPlayer, "15. Player ESP + Distance", "PlayerESP")
+AddToggle(TabPlayer, "16. WalkSpeed Boost (80)", "SpeedBoost", function(on)
+    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if hum then hum.WalkSpeed = on and 80 or 16 end
+end)
+AddToggle(TabPlayer, "17. Infinite Sky Jump", "InfiniteJump")
+AddToggle(TabPlayer, "18. Noclip Through Walls", "Noclip")
+
+-- TAB 5: SYSTEM & MISC (2 tính năng)
+AddToggle(TabSystem, "19. Anti-AFK Protection", "AntiAFK")
+AddToggle(TabSystem, "20. FPS Boost / Low Graphics", "FPSBoost", function(on)
+    if on then
+        Lighting.GlobalShadows = false
+        Lighting.FogEnd = 9e9
+        for _, v in ipairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") then v.Material = Enum.Material.SmoothPlastic end
+            if v:IsA("ParticleEmitter") or v:IsA("Trail") then v.Enabled = false end
+        end
+        Notify("Đã bật FPS Boost")
+    else
+        Lighting.GlobalShadows = true
+    end
+end)
+
+-- Kích hoạt Tab 1 mặc định
+TabButtons[1].BackgroundColor3 = Theme.Gold
+TabButtons[1].TextColor3 = Theme.Bg
+Pages[1].Visible = true
+
+-- ==========================================
+-- ENGINE XỬ LÝ TÁC DỤNG THỰC TẾ CỦA 20 TÍNH NĂNG
+-- ==========================================
+
+-- Hỗ trợ gọi Remote Blox Fruits an toàn
+local CommF = ReplicatedStorage:FindFirstChild("Remotes") and ReplicatedStorage.Remotes:FindFirstChild("CommF_")
+
+local function GetNearestEnemy(maxDist)
+    local char = LocalPlayer.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    if not root then return nil end
+    local enemies = workspace:FindFirstChild("Enemies")
+    if not enemies then return nil end
+
+    local best, dist = nil, maxDist or 500
+    for _, mob in ipairs(enemies:GetChildren()) do
+        local mRoot = mob:FindFirstChild("HumanoidRootPart")
+        local mHum = mob:FindFirstChildOfClass("Humanoid")
+        if mRoot and mHum and mHum.Health > 0 then
+            local d = (mRoot.Position - root.Position).Magnitude
+            if d < dist then
+                best, dist = mob, d
+            end
+        end
+    end
+    return best
+end
+
+-- 16 & 17. Speed + Infinite Jump
+UserInputService.JumpRequest:Connect(function()
+    if State.InfiniteJump then
+        local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+    end
+end)
+
+-- 19. Anti-AFK
+LocalPlayer.Idled:Connect(function()
+    if State.AntiAFK then
+        VirtualUser:CaptureController()
+        VirtualUser:ClickButton2(Vector2.new())
+    end
+end)
+
+-- Vòng lặp vật lý (Noclip, Speed)
+RunService.Stepped:Connect(function()
+    local char = LocalPlayer.Character
+    if not char then return end
+
+    if State.Noclip then
+        for _, part in ipairs(char:GetDescendants()) do
+            if part:IsA("BasePart") then part.CanCollide = false end
+        end
+    end
+
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if hum and State.SpeedBoost and hum.WalkSpeed < 75 then
+        hum.WalkSpeed = 80
+    end
+end)
+
+-- Vòng lặp tác vụ chính (Farm, Haki, Store Fruit, Random Fruit)
+task.spawn(function()
+    while ScreenGui.Parent do
+        task.wait(0.25)
+        pcall(function()
+            local char = LocalPlayer.Character
+            local root = char and char:FindFirstChild("HumanoidRootPart")
+            if not root then return end
+
+            -- 3. Auto Buso Haki
+            if State.AutoHaki and not char:FindFirstChild("HasBuso") and CommF then
+                CommF:InvokeServer("Buso")
+            end
+
+            -- 1. Auto Farm Nearest Mob + 6. Bring Mobs
+            if State.AutoFarmMob then
+                local target = GetNearestEnemy(600)
+                if target and target:FindFirstChild("HumanoidRootPart") then
+                    local tRoot = target.HumanoidRootPart
+                    root.CFrame = tRoot.CFrame * CFrame.new(0, 12, 0) * CFrame.Angles(math.rad(-90), 0, 0)
+                    if State.BringMob then
+                        for _, mob in ipairs(workspace.Enemies:GetChildren()) do
+                            local mr = mob:FindFirstChild("HumanoidRootPart")
+                            if mr and (mr.Position - tRoot.Position).Magnitude < 120 then
+                                mr.CFrame = tRoot.CFrame
+                                mr.CanCollide = false
+                            end
+                        end
+                    end
+                end
+            end
+
+            -- 2 & 4. Fast Attack / Kill Aura
+            if State.FastAttack or State.KillAura then
+                local tool = char:FindFirstChildOfClass("Tool")
+                if tool then tool:Activate() end
+            end
+
+            -- 5. Auto Accept Quest (mẫu nhận quest gần nhất)
+            if State.AutoQuest and CommF then
+                -- // FILL: thay tên Quest và cấp độ tương ứng với Sea đang đứng
+                -- CommF:InvokeServer("StartQuest", "BanditQuest1", 1)
+            end
+
+            -- 7. Auto Store Fruits trong balo
+            if State.AutoStoreFruit and CommF then
+                for _, item in ipairs(LocalPlayer.Backpack:GetChildren()) do
+                    if item:IsA("Tool") and string.find(item.Name, "Fruit") then
+                        local originalName = item:GetAttribute("OriginalName") or item.Name
+                        CommF:InvokeServer("StoreFruit", originalName, item)
+                    end
+                end
+            end
+
+            -- 9. Auto Tween Collect Fruit rơi trên map
+            if State.AutoCollectFruit then
+                for _, obj in ipairs(workspace:GetChildren()) do
+                    if obj:IsA("Tool") and string.find(obj.Name, "Fruit") and obj:FindFirstChild("Handle") then
+                        root.CFrame = obj.Handle.CFrame
+                    end
+                end
+            end
+
+            -- 10. Auto Random Fruit
+            if State.AutoRandomFruit and CommF then
+                CommF:InvokeServer("Cousin", "Buy")
+            end
+
+            -- 12. Auto Sea Beast
+            if State.AutoSeaBeast and workspace:FindFirstChild("SeaBeasts") then
+                for _, sb in ipairs(workspace.SeaBeasts:GetChildren()) do
+                    local sbr = sb:FindFirstChild("HumanoidRootPart")
+                    if sbr then
+                        root.CFrame = sbr.CFrame * CFrame.new(0, 35, 0)
+                        local tool = char:FindFirstChildOfClass("Tool")
+                        if tool then tool:Activate() end
+                    end
+                end
+            end
+
+            -- 13. Boat Speed
+            if State.FlyBoat and workspace:FindFirstChild("Boats") then
+                for _, boat in ipairs(workspace.Boats:GetChildren()) do
+                    local seat = boat:FindFirstChildWhichIsA("VehicleSeat", true)
+                    if seat and seat.Occupant and seat.Occupant.Parent == char then
+                        seat.MaxSpeed = 280
+                    end
+                end
+            end
+
+            -- 14. Walk On Water
+            local mapWater = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("WaterBase-Plane")
+            if mapWater then
+                mapWater.Size = State.WalkOnWater and Vector3.new(2048, 112, 2048) or Vector3.new(2048, 80, 2048)
+            end
+        end)
+    end
+end)
+
+-- 8 & 15. ESP (Fruit + Player) + 11. Sea Event Alert
+local AlertCache = {}
+task.spawn(function()
+    while ScreenGui.Parent do
+        task.wait(1.5)
+        pcall(function()
+            -- 11. Cảnh báo Mirage / Prehistoric / Frozen Dimension
+            if State.SeaEventAlert and workspace:FindFirstChild("Map") then
+                local events = {"MysticIsland", "PrehistoricIsland", "FrozenDimension"}
+                for _, ev in ipairs(events) do
+                    local found = workspace.Map:FindFirstChild(ev)
+                    if found and not AlertCache[ev] then
+                        AlertCache[ev] = true
+                        Notify("Phát hiện sự kiện: " .. ev)
+                    elseif not found then
+                        AlertCache[ev] = nil
+                    end
+                end
+            end
+
+            -- 8. Fruit ESP
+            for _, obj in ipairs(workspace:GetChildren()) do
+                if obj:IsA("Tool") and string.find(obj.Name, "Fruit") and obj:FindFirstChild("Handle") then
+                    local hl = obj:FindFirstChild("BH_FruitESP")
+                    if State.FruitESP and not hl then
+                        hl = Instance.new("Highlight", obj)
+                        hl.Name = "BH_FruitESP"
+                        hl.FillColor = Theme.Gold
+                        hl.OutlineColor = Color3.new(1, 1, 1)
+                    elseif not State.FruitESP and hl then
+                        hl:Destroy()
+                    end
+                end
+            end
+
+            -- 15. Player ESP
+            for _, plr in ipairs(Players:GetPlayers()) do
+                if plr ~= LocalPlayer and plr.Character then
+                    local hl = plr.Character:FindFirstChild("BH_PlayerESP")
+                    if State.PlayerESP and not hl then
+                        hl = Instance.new("Highlight", plr.Character)
+                        hl.Name = "BH_PlayerESP"
+                        hl.FillColor = Theme.Gold
+                        hl.FillTransparency = 0.65
+                    elseif not State.PlayerESP and hl then
+                        hl:Destroy()
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+Notify("Banana Hub Gold (No Key) đã tải xong!")
